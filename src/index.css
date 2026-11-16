@@ -439,7 +439,8 @@ a {
 
 .draft-field input[type="text"],
 .draft-field input[type="number"],
-.draft-field textarea {
+.draft-field textarea,
+.draft-field input[type="password"] {
     width: 100%;
     padding: 10px 12px;
     background: var(--color-field-bg);
@@ -549,3 +550,41 @@ a {
 button.desc-toggle-label { background: none; border: none; padding: 0; }
 .next-button { padding: 0; border: 0; background: none; }
 .next-button:hover { background: none; }
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+button.like-button { padding: 0; border: 0; background: none; cursor: pointer; }
+button.like-button:disabled { opacity: 0.5; cursor: default; }
+
+/* картинка и видео на странице «Добавление» — друг под другом, одинаково на обоих шагах */
+.draft-media-dropzone.draft-media-preview {
+  height: 160px;
+}
+.draft-media-dropzone video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-card);
+}
+
+.mock-notice {
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  background: #fff3cd;
+  border: 1px solid #ffe69c;
+  border-radius: var(--radius-card);
+  color: #664d03;
+  font-size: 14px;
+  text-align: center;
+}

@@ -1,36 +1,42 @@
 import { useEffect, useState } from 'react'
-import { Button } from 'react-bootstrap'
-import { PERIODS } from '../mock/periods'
-import type { Period } from '../types'
-import { PeriodVideo } from '../components/PeriodMedia'
+import { Alert, Button } from 'react-bootstrap'
 import { useParams } from 'react-router-dom'
+import { PeriodVideo } from '../components/PeriodMedia'
+import { useAppDispatch, useAppSelector } from '../store/hooks'
+import { fetchFeedPeriod, likePeriod } from '../store/periodsThunks'
+import { createPortal } from 'react-dom'
 
 export function FeedPage() {
   const { id } = useParams()
-  const [periods, setPeriods] = useState<Period[]>([])
-  const [index, setIndex] = useState(0)
+  const dispatch = useAppDispatch()
+  const { feed: period, isMock, error } = useAppSelector((state) => state.periods)
+  const isAuth = useAppSelector((state) => state.user.isAuth)
   const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
     document.title = 'AM Forecast – Лента'
-    setPeriods(PERIODS)
-    const i = PERIODS.findIndex((p) => p.id === Number(id))
-    setIndex(i >= 0 ? i : 0)
+    dispatch(fetchFeedPeriod({ id: id ? Number(id) : null, next: false }))
     setExpanded(false)
-  }, [id])
+  }, [dispatch, id, isAuth])
 
-  if (periods.length === 0) return null
-  const period = periods[index]
+  if (!period) {
+    return error ? <Alert variant="danger">{error}</Alert> : null
+  }
 
   const handleNext = () => {
-    setIndex((index + 1) % periods.length)
+    dispatch(fetchFeedPeriod({ id: period.id, next: true }))
     setExpanded(false)
   }
 
   return (
     <div className="video-layout">
+      {isMock &&
+        createPortal(
+          <div className="mock-notice">Бэкенд недоступен, показаны данные из mock</div>,
+          document.body,
+        )}
       <div className="tiktok-container">
-        <PeriodVideo period={period} />
+        <PeriodVideo url={period.video_url} />
 
         {/* Параметры – справа */}
         <div className="side-fields">
@@ -38,16 +44,30 @@ export function FeedPage() {
           <span className="theme-field">Дней: {period.days_count}</span>
         </div>
 
-        {/* Иконки – отдельно, на постоянном месте */}
-        <div className="side-icons">
-          <div className="like-button">
-            <img src="/img/like.png" alt="Лайк" className="like-icon" />
+      {/* Иконки – отдельно, на постоянном месте */}
+      <div className="side-icons">
+        <div className="like-button">
+          <button
+            type="button"
+            className="like-button"
+            disabled={!isAuth}
+            title={isAuth ? '' : 'Войдите, чтобы поставить лайк'}
+            onClick={() =>
+              dispatch(likePeriod({ id: period.id, like: period.is_liked ? 0 : 1 }))
+            }
+          >
+            <img
+              className="like-icon"
+              src={period.is_liked ? '/img/like.png' : '/img/unlike.png'}
+              alt={period.is_liked ? 'Убрать лайк' : 'Поставить лайк'}
+            />
             <span className="like-count">{period.likes_count}</span>
-          </div>
-          <Button variant="link" className="next-button" onClick={handleNext}>
-            <img src="/img/next.png" alt="Следующий" />
-          </Button>
+          </button>
         </div>
+        <Button variant="link" className="next-button" onClick={handleNext}>
+          <img src="/img/next.png" alt="Следующий" />
+        </Button>
+      </div>
 
         {/* Название и описание – снизу поверх видео */}
         <div className="description-overlay">

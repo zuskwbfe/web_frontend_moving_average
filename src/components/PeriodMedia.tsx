@@ -1,26 +1,28 @@
-import type { Period } from '../types'
+import { imageSrc, videoSrc } from '../api/media'
 
-export const DEFAULT_IMAGE = 'public/img/default.png'
-export const DEFAULT_VIDEO = 'public/video/default.mp4'
-
-interface MediaProps {
-  period: Period
+interface ImageProps {
+  url?: string | null
+  alt: string
   className?: string
 }
 
-export function PeriodImage({ period, className }: MediaProps) {
-  const src = period.image_url || DEFAULT_IMAGE
-  return <img src={src} alt={period.title} className={className} />
+export function PeriodImage({ url, alt, className }: ImageProps) {
+  return <img src={imageSrc(url)} alt={alt} className={className} />
 }
 
-export function PeriodVideo({ period, className }: MediaProps) {
-  const src = period.video_url || DEFAULT_VIDEO
+interface VideoProps {
+  url?: string | null
+  className?: string
+}
+
+export function PeriodVideo({ url, className }: VideoProps) {
+  const src = videoSrc(url)
   return (
     <video
       key={src}
       className={className}
       src={src}
-      poster={period.image_url || DEFAULT_IMAGE}
+      poster={imageSrc(null)}
       autoPlay
       loop
       muted

@@ -23,7 +23,7 @@ export const PERIODS: Period[] = [
   { id: 11, title: 'Ноябрь', description: monthText('Ноябрь', 30), order_number: 11, days_count: 30, image_url: null, video_url: null, likes_count: 8 },
   { id: 12, title: 'Декабрь', description: monthText('Декабрь', 31), order_number: 12, days_count: 31, image_url: null, video_url: null, likes_count: 10 },
   { id: 13, title: '1 квартал', description: quarterText('1 квартал', 90), order_number: 13, days_count: 90, image_url: null, video_url: null, likes_count: 15 },
-  { id: 14, title: '2 квартал', description: quarterText('2 квартал', 91), order_number: 14, days_count: 91, image_url: 'public/img/forecast_q2.jpg', video_url: 'public/video/forecast_q2.mp4', likes_count: 6 },
-  { id: 15, title: '3 квартал', description: quarterText('3 квартал', 92), order_number: 15, days_count: 92, image_url: 'public/img/forecast_q3.png', video_url: 'public/video/forecast_q3.mp4', likes_count: 3 },
+  { id: 14, title: '2 квартал', description: quarterText('2 квартал', 91), order_number: 14, days_count: 91, image_url: null, video_url: null, likes_count: 6 },
+  { id: 15, title: '3 квартал', description: quarterText('3 квартал', 92), order_number: 15, days_count: 92, image_url: null, video_url: null, likes_count: 3 },
   { id: 16, title: '4 квартал', description: quarterText('4 квартал', 92), order_number: 16, days_count: 92, image_url: 'public/img/forecast_q4.png', video_url: 'public/video/forecast_q4.mp4', likes_count: 9 },
 ]

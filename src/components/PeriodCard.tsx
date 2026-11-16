@@ -1,17 +1,30 @@
 import { Card } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
-import type { Period } from '../types'
+import type { PeriodTile } from '../api/api'
 import { PeriodImage } from './PeriodMedia'
+import { useAppDispatch } from '../store/hooks'
+import { deletePeriod } from '../store/periodsThunks'
+import { useAppSelector } from '../store/hooks'
 
 interface PeriodCardProps {
-  period: Period
+  period: PeriodTile
 }
 
-// Карточка плитки: клик открывает ленту на этом периоде
 export function PeriodCard({ period }: PeriodCardProps) {
+  const dispatch = useAppDispatch()
+  const isAuth = useAppSelector((s) => s.user.isAuth)
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    if (window.confirm(`Удалить период «${period.title}»?`)) {
+      dispatch(deletePeriod(period.id))
+    }
+  }
+
   return (
     <Card as={Link} to={`/feed/${period.id}`} className="tile-card">
-      <PeriodImage period={period} className="tile-image" />
+      <PeriodImage url={period.image_url} alt={period.title} className="tile-image" />
       <div className="tile-info">
         <div className="tile-title">{period.title}</div>
         <div className="tile-revenue">Дней: {period.days_count}</div>
@@ -19,6 +32,13 @@ export function PeriodCard({ period }: PeriodCardProps) {
           <img src="/img/like.png" alt="Лайк" />
           <span>{period.likes_count}</span>
         </div>
+        {isAuth && period.is_mine === 1 && (
+          <div className="tile-delete-form">
+            <button type="button" className="tile-delete-btn" onClick={handleDelete}>
+              Удалить
+            </button>
+          </div>
+        )}
       </div>
     </Card>
   )
