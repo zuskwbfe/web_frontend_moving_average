@@ -5,6 +5,7 @@ import { PeriodVideo } from '../components/PeriodMedia'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { fetchFeedPeriod, likePeriod } from '../store/periodsThunks'
 import { createPortal } from 'react-dom'
+import { asset } from '../api/media'
 
 export function FeedPage() {
   const { id } = useParams()
@@ -58,14 +59,14 @@ export function FeedPage() {
           >
             <img
               className="like-icon"
-              src={period.is_liked ? '/img/like.png' : '/img/unlike.png'}
+              src={period.is_liked ? asset('img/like.png') : asset('img/unlike.png')}
               alt={period.is_liked ? 'Убрать лайк' : 'Поставить лайк'}
             />
             <span className="like-count">{period.likes_count}</span>
           </button>
         </div>
         <Button variant="link" className="next-button" onClick={handleNext}>
-          <img src="/img/next.png" alt="Следующий" />
+          <img src={asset('img/next.png')} alt="Следующий" />
         </Button>
       </div>
 

@@ -11,9 +11,12 @@ function isGuest(getState: () => unknown): boolean {
   return !(getState() as { user: { isAuth: boolean } }).user.isAuth
 }
 
+const MOCK_ONLY = import.meta.env.VITE_MOCK_ONLY === 'true'
+
 export const fetchPeriods = createAsyncThunk(
   'periods/fetchPeriods',
   async (minDays: number, { getState }) => {
+    if (MOCK_ONLY) return { tiles: mockTiles(minDays), isMock: true }
     try {
       const { data } = await api.api.listPeriodsApiPeriodsGet({ min_days: minDays })
       return { tiles: data, isMock: false }
@@ -29,6 +32,7 @@ export const fetchPeriods = createAsyncThunk(
 export const fetchFeedPeriod = createAsyncThunk(
   'periods/fetchFeedPeriod',
   async ({ id, next }: { id: number | null; next: boolean }, { getState }) => {
+    if (MOCK_ONLY) return { feed: mockFeed(id, next), isMock: true }
     try {
       const { data } =
         id === null

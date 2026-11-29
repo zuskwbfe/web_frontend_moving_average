@@ -5,6 +5,7 @@ import { PeriodImage } from './PeriodMedia'
 import { useAppDispatch } from '../store/hooks'
 import { deletePeriod } from '../store/periodsThunks'
 import { useAppSelector } from '../store/hooks'
+import { asset } from '../api/media'
 
 interface PeriodCardProps {
   period: PeriodTile
@@ -29,7 +30,7 @@ export function PeriodCard({ period }: PeriodCardProps) {
         <div className="tile-title">{period.title}</div>
         <div className="tile-revenue">Дней: {period.days_count}</div>
         <div className="tile-likes">
-          <img src="/img/like.png" alt="Лайк" />
+          <img src={asset('img/like.png')} alt="Лайк" />
           <span>{period.likes_count}</span>
         </div>
         {isAuth && period.is_mine === 1 && (
