@@ -39,7 +39,7 @@ export function TilesPage() {
           <PeriodCard key={p.id} period={p} />
         ))}
       </div>
-      {!loading && tiles.length === 0 && <p>Периодов не найдено</p>}
+      {!loading && tiles.length === 0 && <p className="empty-message">Периодов не найдено</p>}
     </>
   )
 }
