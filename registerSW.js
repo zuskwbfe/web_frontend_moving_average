@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/web_frontend_moving_average/sw.js', { scope: '/web_frontend_moving_average/' })})}
