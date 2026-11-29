@@ -1,9 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import fs from 'node:fs'
 
 export default defineConfig(({ mode }) => {
   const base = mode === 'pages' ? '/web_frontend_moving_average/' : '/'
+  const hasCerts = fs.existsSync('certs/cert.pem') && fs.existsSync('certs/key.pem')
   return {
     base,
     plugins: [
@@ -50,6 +52,11 @@ export default defineConfig(({ mode }) => {
       }),
     ],
     server: {
+      host: true,
+      port: 3000,
+      https: hasCerts
+        ? { key: fs.readFileSync('certs/key.pem'), cert: fs.readFileSync('certs/cert.pem') }
+        : undefined,
       proxy: {
         '/api': {
           target: 'http://localhost:8000',
