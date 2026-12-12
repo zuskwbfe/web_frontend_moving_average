@@ -19,7 +19,7 @@ export function DaysFilter({ value, onChange, onApply }: DaysFilterProps) {
         <Form.Range
           className="filter-slider"
           min={0}
-          max={100}
+          max={366}
           step={1}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}

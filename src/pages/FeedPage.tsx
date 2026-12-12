@@ -3,29 +3,33 @@ import { Alert, Button } from 'react-bootstrap'
 import { useParams } from 'react-router-dom'
 import { PeriodVideo } from '../components/PeriodMedia'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
-import { fetchFeedPeriod, likePeriod } from '../store/periodsThunks'
+import { fetchCurrentFeed, fetchFeedPeriod, fetchNextFeed, likePeriod } from '../store/periodsThunks'
 import { createPortal } from 'react-dom'
 import { asset } from '../api/media'
+
 
 export function FeedPage() {
   const { id } = useParams()
   const dispatch = useAppDispatch()
   const { feed: period, isMock, error } = useAppSelector((state) => state.periods)
   const isAuth = useAppSelector((state) => state.user.isAuth)
+  const feedReady = useAppSelector((state) => state.periods.feedReady)
   const [expanded, setExpanded] = useState(false)
 
   useEffect(() => {
     document.title = 'AM Forecast – Лента'
-    dispatch(fetchFeedPeriod({ id: id ? Number(id) : null, next: false }))
+    if (id) dispatch(fetchFeedPeriod({ id: Number(id), next: false }))
+    else if (feedReady) dispatch(fetchCurrentFeed()) // лента из Redis (после initFeed)
     setExpanded(false)
-  }, [dispatch, id, isAuth])
+  }, [dispatch, id, isAuth, feedReady])
 
   if (!period) {
     return error ? <Alert variant="danger">{error}</Alert> : null
   }
 
   const handleNext = () => {
-    dispatch(fetchFeedPeriod({ id: period.id, next: true }))
+  if (id) dispatch(fetchFeedPeriod({ id: period.id, next: true }))
+  else dispatch(fetchNextFeed())
     setExpanded(false)
   }
 
@@ -38,7 +42,11 @@ export function FeedPage() {
         )}
       <div className="tiktok-container">
         <PeriodVideo url={period.video_url} />
-
+        {period.number !== undefined && (
+          <span className="feed-counter">
+            {period.number} из {period.size}
+          </span>
+        )}
         {/* Параметры – справа */}
         <div className="side-fields">
           <span className="theme-field">Порядок: {period.order_number}</span>

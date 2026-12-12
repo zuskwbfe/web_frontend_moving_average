@@ -4,11 +4,13 @@ import { clearUser } from './userSlice'
 type FilterState = {
   sliderValue: number // положение ползунка
   minDays: number // применённый фильтр (после «Найти»)
+  page: number // текущая страница плитки, с 1
 }
 
 const initialState: FilterState = {
   sliderValue: 0,
   minDays: 0,
+  page: 1,
 }
 
 const filterSlice = createSlice({
@@ -20,6 +22,10 @@ const filterSlice = createSlice({
     },
     applyFilter(state) {
       state.minDays = state.sliderValue
+      state.page = 1 // после нового фильтра начинаем с первой страницы
+    },
+    setPage(state, action: { payload: number }) {
+      state.page = action.payload
     },
   },
   extraReducers: (builder) => {
@@ -28,5 +34,5 @@ const filterSlice = createSlice({
   },
 })
 
-export const { setSliderValue, applyFilter } = filterSlice.actions
+export const { setSliderValue, applyFilter, setPage } = filterSlice.actions
 export default filterSlice.reducer

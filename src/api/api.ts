@@ -24,6 +24,32 @@ export interface BodyCreatePeriodApiPeriodsPost {
   video: File | Blob;
 }
 
+/** FeedCard */
+export interface FeedCard {
+  /** Id */
+  id: number;
+  /** Title */
+  title: string;
+  /** Description */
+  description: string | null;
+  /** Order Number */
+  order_number: number | null;
+  /** Days Count */
+  days_count: number | null;
+  /** Video Url */
+  video_url: string;
+  /** Likes Count */
+  likes_count: number;
+  /** Is Liked */
+  is_liked: 0 | 1;
+  /** Number */
+  number: number;
+  /** Size */
+  size: number;
+  /** Batch */
+  batch: number;
+}
+
 /** HTTPValidationError */
 export interface HTTPValidationError {
   /** Detail */
@@ -78,6 +104,22 @@ export interface PeriodFeed {
   likes_count: number;
   /** Is Liked */
   is_liked: 0 | 1;
+}
+
+/** PeriodPage */
+export interface PeriodPage {
+  /** Items */
+  items: PeriodTile[];
+  /** Total */
+  total: number;
+  /** Page */
+  page: number;
+  /** Limit */
+  limit: number;
+  /** Pages */
+  pages: number;
+  /** Query Ms */
+  query_ms: number;
 }
 
 /** PeriodPublish */
@@ -341,11 +383,11 @@ export class Api<
 > extends HttpClient<SecurityDataType> {
   api = {
     /**
-     * @description Опубликованные периоды с фильтром по количеству дней. Доступно гостю; для гостя is_mine всегда 0.
+     * @description Опубликованные периоды с фильтром по количеству дней и пагинацией. Размер страницы ограничен: limit не больше 100. В ответе есть время запроса к БД query_ms. Доступно гостю; для гостя is_mine всегда 0.
      *
      * @tags periods
      * @name ListPeriodsApiPeriodsGet
-     * @summary Список периодов
+     * @summary Список периодов (пагинация)
      * @request GET:/api/periods
      */
     listPeriodsApiPeriodsGet: (
@@ -355,10 +397,25 @@ export class Api<
          * Минимальное количество дней
          */
         min_days?: number | null;
+        /**
+         * Page
+         * Номер страницы, с 1
+         * @min 1
+         * @default 1
+         */
+        page?: number;
+        /**
+         * Limit
+         * Периодов на странице, не больше 100
+         * @min 1
+         * @max 100
+         * @default 20
+         */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.request<PeriodTile[], HTTPValidationError>({
+      this.request<PeriodPage, HTTPValidationError>({
         path: `/api/periods`,
         method: "GET",
         query: query,
@@ -586,6 +643,54 @@ export class Api<
         path: `/api/users/logout`,
         method: "POST",
         secure: true,
+        ...params,
+      }),
+
+    /**
+     * @description Вызывается при загрузке приложения. Если ленты в Redis нет, формирует 100 случайных неповторяющихся карточек; если есть, оставляет её. Возвращает текущую карточку.
+     *
+     * @tags feed
+     * @name BuildFeedApiFeedPost
+     * @summary Сформировать ленту
+     * @request POST:/api/feed
+     */
+    buildFeedApiFeedPost: (params: RequestParams = {}) =>
+      this.request<FeedCard, void>({
+        path: `/api/feed`,
+        method: "POST",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Текущая карточка из ленты в Redis; номер number от 1 до 100.
+     *
+     * @tags feed
+     * @name CurrentCardApiFeedCurrentGet
+     * @summary Текущая карточка ленты
+     * @request GET:/api/feed/current
+     */
+    currentCardApiFeedCurrentGet: (params: RequestParams = {}) =>
+      this.request<FeedCard, void>({
+        path: `/api/feed/current`,
+        method: "GET",
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Переходит к следующей карточке. После сотой формируется новая сотня случайных карточек.
+     *
+     * @tags feed
+     * @name NextCardApiFeedNextPost
+     * @summary Следующая карточка ленты
+     * @request POST:/api/feed/next
+     */
+    nextCardApiFeedNextPost: (params: RequestParams = {}) =>
+      this.request<FeedCard, void>({
+        path: `/api/feed/next`,
+        method: "POST",
+        format: "json",
         ...params,
       }),
   };

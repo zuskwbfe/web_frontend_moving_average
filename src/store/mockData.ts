@@ -28,3 +28,17 @@ export function mockFeed(id: number | null, next: boolean): PeriodFeed {
     is_liked: 0,
   }
 }
+
+// Страница mock-плитки: та же форма, что у настоящего ответа GET /api/periods
+export function mockPage(minDays: number, page: number, limit: number) {
+  const all = mockTiles(minDays)
+  const pages = Math.max(1, Math.ceil(all.length / limit))
+  const current = Math.min(page, pages)
+  return {
+    tiles: all.slice((current - 1) * limit, current * limit),
+    page: current,
+    pages,
+    total: all.length,
+    queryMs: null as number | null,
+  }
+}

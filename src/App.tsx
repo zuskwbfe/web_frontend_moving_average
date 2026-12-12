@@ -5,10 +5,19 @@ import { TilesPage } from './pages/TilesPage'
 import { LoginPage } from './pages/LoginPage'
 import LoadingOverlay from './components/LoadingOverlay'
 import DraftPage from './pages/DraftPage'
-import { useAppSelector } from './store/hooks'
+import { useAppDispatch, useAppSelector } from './store/hooks'
+import { initFeed } from './store/periodsThunks'
+import { useEffect } from 'react'
 
 export default function App() {
   const isMock = useAppSelector((state) => state.periods.isMock)
+  const dispatch = useAppDispatch()
+  const isAuth = useAppSelector((state) => state.user.isAuth)
+
+  // лента из 100 карточек формируется при загрузке приложения (и при входе/выходе)
+  useEffect(() => {
+    dispatch(initFeed())
+  }, [dispatch, isAuth])
 
   return (
     <HashRouter>

@@ -1,24 +1,51 @@
-import { createSlice, isFulfilled, isPending, isRejected } from '@reduxjs/toolkit'
-import type { PeriodFeed, PeriodTile } from '../api/api'
-import { deletePeriod, fetchFeedPeriod, fetchPeriods, likePeriod } from './periodsThunks'
+import { createSlice, isAnyOf, isFulfilled, isPending, isRejected } from '@reduxjs/toolkit'
+import type { PeriodTile } from '../api/api'
+import {
+  deletePeriod,
+  fetchCurrentFeed,
+  fetchFeedPeriod,
+  fetchNextFeed,
+  fetchPeriods,
+  initFeed,
+  likePeriod,
+  type FeedView,
+} from './periodsThunks'
 
 type PeriodsState = {
   tiles: PeriodTile[]
-  feed: PeriodFeed | null
+  page: number
+  pages: number
+  total: number
+  queryMs: number | null
+  feed: FeedView | null
   loading: boolean
   error: string | null
   isMock: boolean
+  feedReady: boolean // initFeed завершился: лента сформирована и кука выставлена
 }
 
 const initialState: PeriodsState = {
   tiles: [],
+  page: 1,
+  pages: 1,
+  total: 0,
+  queryMs: null,
   feed: null,
   loading: false,
   error: null,
   isMock: false,
+  feedReady: false,
 }
 
-const actions = [fetchPeriods, fetchFeedPeriod, likePeriod, deletePeriod] as const
+const actions = [
+  fetchPeriods,
+  fetchFeedPeriod,
+  initFeed,
+  fetchCurrentFeed,
+  fetchNextFeed,
+  likePeriod,
+  deletePeriod,
+] as const
 
 const periodsSlice = createSlice({
   name: 'periods',
@@ -28,6 +55,10 @@ const periodsSlice = createSlice({
     builder
       .addCase(fetchPeriods.fulfilled, (state, action) => {
         state.tiles = action.payload.tiles
+        state.page = action.payload.page
+        state.pages = action.payload.pages
+        state.total = action.payload.total
+        state.queryMs = action.payload.queryMs
         state.isMock = action.payload.isMock
       })
       .addCase(fetchFeedPeriod.fulfilled, (state, action) => {
@@ -45,6 +76,13 @@ const periodsSlice = createSlice({
       })
       .addCase(deletePeriod.fulfilled, (state, action) => {
         state.tiles = state.tiles.filter((t) => t.id !== action.payload)
+      })
+      .addMatcher(isFulfilled(initFeed, fetchCurrentFeed, fetchNextFeed), (state, action) => {
+        state.feed = action.payload.feed
+        state.isMock = action.payload.isMock
+      })
+      .addMatcher(isAnyOf(initFeed.fulfilled, initFeed.rejected), (state) => {
+        state.feedReady = true
       })
       .addMatcher(isPending(...actions), (state) => {
         state.loading = true

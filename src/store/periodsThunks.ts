@@ -1,7 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit'
 import axios from 'axios'
 import { api } from '../api/client'
-import { mockFeed, mockTiles } from './mockData'
+import type { FeedCard, PeriodFeed } from '../api/api'
+import { mockFeed, mockPage } from './mockData'
+
+export const PAGE_LIMIT = 10 // карточек на странице плитки
+
+// Карточка ленты: период + (если лента из Redis) номер в сотне
+export type FeedView = PeriodFeed & { number?: number; size?: number; batch?: number }
 
 function isBackendDown(e: unknown): boolean {
   return axios.isAxiosError(e) && (!e.response || e.response.status >= 500)
@@ -15,14 +21,25 @@ const MOCK_ONLY = import.meta.env.VITE_MOCK_ONLY === 'true'
 
 export const fetchPeriods = createAsyncThunk(
   'periods/fetchPeriods',
-  async (minDays: number, { getState }) => {
-    if (MOCK_ONLY) return { tiles: mockTiles(minDays), isMock: true }
+  async ({ minDays, page }: { minDays: number; page: number }, { getState }) => {
+    if (MOCK_ONLY) return { ...mockPage(minDays, page, PAGE_LIMIT), isMock: true }
     try {
-      const { data } = await api.api.listPeriodsApiPeriodsGet({ min_days: minDays })
-      return { tiles: data, isMock: false }
+      const { data } = await api.api.listPeriodsApiPeriodsGet({
+        min_days: minDays,
+        page,
+        limit: PAGE_LIMIT,
+      })
+      return {
+        tiles: data.items,
+        page: data.page,
+        pages: data.pages,
+        total: data.total,
+        queryMs: data.query_ms as number | null,
+        isMock: false,
+      }
     } catch (e) {
       if (isBackendDown(e) && isGuest(getState)) {
-        return { tiles: mockTiles(minDays), isMock: true }
+        return { ...mockPage(minDays, page, PAGE_LIMIT), isMock: true }
       }
       throw e
     }
@@ -63,3 +80,44 @@ export const deletePeriod = createAsyncThunk(
     return id
   },
 )
+
+// ---- Лента из Redis: 100 случайных карточек для сессии ----
+
+function cardToFeed(c: FeedCard): FeedView {
+  return {
+    id: c.id,
+    title: c.title,
+    description: c.description ?? '',
+    order_number: c.order_number ?? 0,
+    days_count: c.days_count ?? 0,
+    video_url: c.video_url,
+    likes_count: c.likes_count,
+    is_liked: c.is_liked,
+    number: c.number,
+    size: c.size,
+    batch: c.batch,
+  }
+}
+
+function feedThunk(name: string, call: () => Promise<{ data: FeedCard }>, next: boolean) {
+  return createAsyncThunk(`periods/${name}`, async (_: void, { getState }) => {
+    const prevId = (getState() as { periods: { feed: { id: number } | null } }).periods.feed?.id ?? null
+    if (MOCK_ONLY) return { feed: mockFeed(prevId, next) as FeedView, isMock: true }
+    try {
+      const { data } = await call()
+      return { feed: cardToFeed(data), isMock: false }
+    } catch (e) {
+      if (isBackendDown(e) && isGuest(getState)) {
+        return { feed: mockFeed(prevId, next) as FeedView, isMock: true }
+      }
+      throw e
+    }
+  })
+}
+
+// при загрузке приложения: формирует ленту в Redis (если её ещё нет)
+export const initFeed = feedThunk('initFeed', () => api.api.buildFeedApiFeedPost(), false)
+// текущая карточка ленты
+export const fetchCurrentFeed = feedThunk('fetchCurrentFeed', () => api.api.currentCardApiFeedCurrentGet(), false)
+// следующая карточка; после сотой бэкенд формирует новую сотню
+export const fetchNextFeed = feedThunk('fetchNextFeed', () => api.api.nextCardApiFeedNextPost(), true)
