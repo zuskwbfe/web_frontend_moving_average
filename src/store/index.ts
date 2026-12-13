@@ -3,6 +3,7 @@ import filterReducer from './filterSlice'
 import periodsReducer from './periodsSlice'
 import userReducer from './userSlice'
 import draftReducer from './draftSlice'
+import searchReducer from './searchSlice'
 
 export const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ export const store = configureStore({
     user: userReducer,
     periods: periodsReducer,
     draft: draftReducer,
+    search: searchReducer,
   },
 })
 

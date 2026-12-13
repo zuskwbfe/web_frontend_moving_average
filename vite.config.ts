@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => {
     base,
     plugins: [
       react(),
-      VitePWA({
+      (mode === 'tauri' ? [] : [VitePWA({
         registerType: 'autoUpdate',
         manifest: {
           name: 'AM Forecast',
@@ -48,8 +48,8 @@ export default defineConfig(({ mode }) => {
             },
           ],
         },
-        devOptions: { enabled: true },
-      }),
+         devOptions: { enabled: true },
+      })]),
     ],
     server: {
       host: true,

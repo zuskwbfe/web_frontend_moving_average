@@ -48,6 +48,8 @@ export interface FeedCard {
   size: number;
   /** Batch */
   batch: number;
+  /** Description En */
+  description_en?: string | null;
 }
 
 /** HTTPValidationError */
@@ -84,6 +86,8 @@ export interface PeriodDetail {
   image_url: string;
   /** Video Url */
   video_url: string;
+  /** Description En */
+  description_en?: string | null;
 }
 
 /** PeriodFeed */
@@ -157,6 +161,8 @@ export interface PeriodTile {
   likes_count: number;
   /** Is Mine */
   is_mine: 0 | 1;
+  /** Description En */
+  description_en?: string | null;
 }
 
 /** UserCredentials */

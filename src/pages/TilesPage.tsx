@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Pagination } from 'react-bootstrap'
 import { DaysFilter } from '../components/DaysFilter'
 import { PeriodCard } from '../components/PeriodCard'
@@ -6,12 +6,14 @@ import { applyFilter, setPage, setSliderValue } from '../store/filterSlice'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { fetchPeriods } from '../store/periodsThunks'
 import { createPortal } from 'react-dom'
+import { ImageSearchPanel } from '../components/ImageSearchPanel'
 
 export function TilesPage() {
   const dispatch = useAppDispatch()
   const { sliderValue, minDays, page } = useAppSelector((state) => state.filter)
   const { tiles, loading, isMock, pages, total, queryMs } = useAppSelector((state) => state.periods)
   const isAuth = useAppSelector((state) => state.user.isAuth)
+  const { scores, threshold, topK } = useAppSelector((state) => state.search)
 
   useEffect(() => {
     document.title = 'AM Forecast – Плитка'
@@ -20,6 +22,15 @@ export function TilesPage() {
   useEffect(() => {
     dispatch(fetchPeriods({ minDays, page }))
   }, [dispatch, minDays, page, isAuth])
+
+  // после поиска по картинке: карточки страницы выше порога, лучшие TopK по убыванию схожести
+  const visibleTiles = useMemo(() => {
+    if (!scores) return tiles
+    return tiles
+      .filter((t) => (scores[t.id] ?? -1) >= threshold)
+      .sort((a, b) => scores[b.id] - scores[a.id])
+      .slice(0, topK)
+  }, [tiles, scores, threshold, topK])
 
   // окно номеров страниц вокруг текущей (страниц может быть тысячи)
   const from = Math.max(1, page - 2)
@@ -45,9 +56,11 @@ export function TilesPage() {
         {queryMs !== null && <> · Время запроса: {queryMs} мс</>}
       </div>
 
+      <ImageSearchPanel />
+
       <div className="tile-grid">
-        {tiles.map((p) => (
-          <PeriodCard key={p.id} period={p} />
+        {visibleTiles.map((p) => (
+          <PeriodCard key={p.id} period={p} score={scores ? scores[p.id] : undefined} />
         ))}
       </div>
       {pages > 1 && (
@@ -65,7 +78,11 @@ export function TilesPage() {
           <Pagination.Last disabled={page === pages} onClick={() => dispatch(setPage(pages))} />
         </Pagination>
       )}
-      {!loading && tiles.length === 0 && <p className="empty-message">Периодов не найдено</p>}
+      {!loading && visibleTiles.length === 0 && (
+        <p className="empty-message">
+          {scores ? 'Ни одна карточка страницы не прошла порог схожести' : 'Периодов не найдено'}
+        </p>
+      )}
     </>
   )
 }

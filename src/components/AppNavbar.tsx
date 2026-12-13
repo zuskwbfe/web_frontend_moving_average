@@ -4,6 +4,8 @@ import { logoutRequest } from '../api/auth'
 import { useAppDispatch, useAppSelector } from '../store/hooks'
 import { clearUser } from '../store/userSlice'
 
+import { IS_TAURI } from '../config'
+
 export function AppNavbar() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -16,6 +18,16 @@ export function AppNavbar() {
       dispatch(clearUser())
       navigate('/feed')
     }
+  }
+
+  if (IS_TAURI) {
+    return (
+      <Navbar className="tab-bar">
+        <Nav className="tab-nav">
+          <Nav.Link as={NavLink} to="/tiles" className="tab-item">Список услуг</Nav.Link>
+        </Nav>
+      </Navbar>
+    )
   }
 
   return (

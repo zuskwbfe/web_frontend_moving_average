@@ -9,9 +9,10 @@ import { asset } from '../api/media'
 
 interface PeriodCardProps {
   period: PeriodTile
+  score?: number
 }
 
-export function PeriodCard({ period }: PeriodCardProps) {
+export function PeriodCard({ period, score }: PeriodCardProps) {
   const dispatch = useAppDispatch()
   const isAuth = useAppSelector((s) => s.user.isAuth)
 
@@ -29,6 +30,7 @@ export function PeriodCard({ period }: PeriodCardProps) {
       <div className="tile-info">
         <div className="tile-title">{period.title}</div>
         <div className="tile-revenue">Дней: {period.days_count}</div>
+          {score !== undefined && <div className="tile-score">Схожесть: {score.toFixed(3)}</div>}
         <div className="tile-likes">
           <img src={asset('img/like.png')} alt="Лайк" />
           <span>{period.likes_count}</span>
