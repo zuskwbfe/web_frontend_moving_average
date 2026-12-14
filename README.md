@@ -4,8 +4,6 @@
 
 Приложение работает с бэкендом (FastAPI) через axios, состояние хранится в Redux Toolkit. В ЛР7 добавлены адаптивная вёрстка, PWA, развёртывание на GitHub Pages (только mock) и HTTPS в локальном прокси. В дополнительных заданиях добавлены пагинация, лента в Redis и нативное приложение Tauri с поиском по картинке.
 
-**GitHub Pages (mock):** https://zuskwbfe.github.io/web_frontend_moving_average/
-
 ## Стек
 
 - Vite 8.3.5, React 19.3.1, TypeScript 7.0.2
